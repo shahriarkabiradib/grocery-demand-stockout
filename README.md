@@ -6,7 +6,7 @@ I took daily sales from 54 Corporación Favorita grocery stores in Ecuador and t
 
 Built by **Shahriar Kabir Adib**, Master of Business Informatics at Yoobee, Auckland.
 
-![Demand overview page: daily sales, sales by family and sales by weekday](docs/dashboard/01_demand_overview.png)
+![Demand overview page: daily units sold, units by product family and average units by weekday](docs/dashboard/01_demand_overview.png)
 
 ## Headline numbers
 
