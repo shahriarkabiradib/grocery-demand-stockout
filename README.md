@@ -1,64 +1,109 @@
-# Grocery Demand and Stock-out Analysis
+# Grocery Demand and Stockout Analysis
 
-What should a grocery store order, when, and which promotions are worth running?
+What should a grocery store order, when should it order, and which promotions are worth running?
 
-This project takes five years of daily sales from 54 Corporación Favorita grocery stores in Ecuador and turns them into decisions a store manager could act on next week. It follows the same pipeline as my [Pizza Place Sales project](https://github.com/XOMBi3-SKA/pizza-sales-bi-pipeline): raw CSVs go through a Python ETL into a SQLite star schema, then into a Power BI report. The new work is the analysis in between: forecasting, reorder points and promotion uplift.
+I took daily sales from 54 Corporación Favorita grocery stores in Ecuador and turned them into ordering decisions a store manager could use. A Python ETL cleans the raw files into a star schema, the analysis forecasts demand and works out reorder points, and a five page Power BI report shows the answers.
 
-**Status:** in progress. Data explored; ETL next.
+Built by **Shahriar Kabir Adib**, Master of Business Informatics at Yoobee, Auckland.
 
-## Business questions
+![Demand overview page: daily sales, sales by family and sales by weekday](docs/dashboard/01_demand_overview.png)
 
-| # | Question | Answer shown as |
+## Headline numbers
+
+| Raw sales rows | Stores | Rows in the model | Forecast error, simple baseline | Forecast error, my model |
+|---|---|---|---|---|
+| 3,000,888 | 54 | 394,740 | 15.7% | 14.3% |
+
+Forecast error is WAPE: total units missed as a share of total units sold, over a 28 day backtest.
+
+## The answers
+
+| # | Question | Answer | What I would do |
+|---|---|---|---|
+| 1 | How much will each family sell over the next 4 weeks? | The model beat the baseline in all 10 families. Produce is the easiest to forecast (9.9% error) and Cleaning the hardest (23.4%) | Use the model for weekly ordering, and order Cleaning and Personal Care towards the top of the forecast range |
+| 2 | When should each store reorder, and how much buffer does it need? | Cleaning needs about 2 days of average sales as safety stock, Produce only 0.6 | Check the 13 stores with very uneven Cleaning demand twice a week before raising stock everywhere |
+| 3 | Do promotions lift sales? | Raw numbers show lifts of 12% to 54%. Compared like for like, doubling the items on promotion adds 4.1% at best | Put promotions behind Personal Care first, and scale back Dairy and Deli, which show no gain on the day |
+| 4 | Which days drive the biggest swings? | Sunday sells 38.7% above a typical day and Thursday 16.5% below. The day after payday adds 15.5% | Time deliveries for Fridays and paydays, and put holidays in the ordering calendar a week ahead |
+
+## Dashboard pages
+
+### Forecast for the next 4 weeks
+
+The model averages two forecasts: Holt-Winters, and a weekday median adjusted for promotions. It cut the error from 15.7% to 14.3%.
+
+![Forecast page: error by family and the 4 week forecast with its range](docs/dashboard/02_forecast.png)
+
+### Reorder points and safety stock
+
+18 of the 510 store and family combinations have very uneven demand, and 13 of those are Cleaning.
+
+![Reorder page: safety stock in days by family and reorder inputs](docs/dashboard/03_reorder_points.png)
+
+### Promotions
+
+Promotions look huge in the raw data because they land on busy days and in busy stores. I compared each store with itself, in the same month and on the same weekday, and most of the lift went away.
+
+![Promotions page: raw lift against like for like lift by family](docs/dashboard/04_promotions.png)
+
+### Demand calendar
+
+The biggest single day spikes came after the April 2016 earthquake (up to 77% above expected) and on Labour Day 2017 (67%).
+
+![Demand calendar page: weekday, payday and holiday effects and the top 10 spike days](docs/dashboard/05_demand_calendar.png)
+
+## What the project covers
+
+| Stage | What I did | Where |
 |---|---|---|
-| 1 | How much of each product family will each store sell over the next 4 weeks? | Forecast with a range, by store and family |
-| 2 | When should each store reorder, and how much safety stock does it need? | Reorder point and stock-out risk per family |
-| 3 | Do promotions lift sales, or just shift them from other days? | Promotion uplift, net of the dip after |
-| 4 | Which holidays and paydays drive the biggest swings? | Demand calendar with the top 10 spike days |
+| Explore | Checked 3 million rows for gaps, closed stores, late openings and one off shocks | [`notebooks/01_explore.ipynb`](notebooks/01_explore.ipynb) |
+| ETL | Kept the last two years and the top 10 families (93% of sales), added back missing days, flagged closed days, holidays and paydays, then ran 8 data quality checks | [`src/etl.py`](src/etl.py) |
+| Analysis | Forecast, reorder points, promotion effect and demand calendar | [`src/analysis.py`](src/analysis.py) |
+| Report | Five page Power BI report | [`docs/dashboard/`](docs/dashboard) |
 
-Each answer ends with one recommendation and the number behind it.
+## Data model
 
-## First look at the data
+![Star schema: daily sales fact table with store, family and date dimensions](docs/star_schema.png)
 
-From [`notebooks/01_explore.ipynb`](notebooks/01_explore.ipynb), run on all 3 million rows:
+Table sizes and notes are in [docs/data_model.md](docs/data_model.md).
 
-- The top 10 of 33 product families make up 93% of sales, so the model keeps those 10.
-- Stores close on Christmas Day and barely trade on 1 January, and some stores shut for days at a time. These are flagged as closed so the reorder logic never reads them as zero demand.
-- Sales roughly doubled for a week after the April 2016 earthquake. That week is flagged as a shock and kept out of the baseline.
-- Weekends carry the week: Sunday runs 29% above an average day and Thursday 21% below.
+## Cleaning decisions that mattered
 
-## Pipeline
+- **Closed is not the same as no demand.** I flagged 392 store days with no sales at all as closed, so the reorder logic never reads them as zero demand. Store 18 alone has 114.
+- **The earthquake is not normal demand.** Sales across all stores ran about 52% higher in the week after 16 April 2016. I left that period out of the forecast training and the promotion estimates.
+- **New stores have too little history.** Three stores opened after the two year window began, so the forecast covers the other 51.
 
-```
-Kaggle CSVs -> Python ETL (clean, fix types, fill gaps) -> SQLite star schema -> analysis (forecast, reorder, uplift) -> Power BI report
-```
+## What this can't tell you
 
-Star schema: `fact_daily_sales`, `dim_store`, `dim_family`, `dim_date`.
+- The data has sales but no stock levels, so I can't see actual stockouts. "High risk" means demand is very uneven compared with its average.
+- The 3 day delivery time and weekly ordering are my assumptions. Change them at the top of `src/analysis.py`.
+- The backtest covers one 28 day window and knew which items were on promotion. The baseline did not use promotions. The 4 week forecast assumes promotions stay at their usual level.
+- The forecast range comes from that same backtest, so treat it as a guide.
+- The promotion result is a like for like comparison, not a controlled test.
 
-## Repository layout
+## Still planned
 
-| Folder | What goes in it |
-|---|---|
-| `data/raw/` | The Kaggle CSVs (not committed, see below) |
-| `data/processed/` | Cleaned extracts and the SQLite database (not committed) |
-| `notebooks/` | Exploration and analysis notebooks |
-| `src/` | ETL and analysis code |
-| `sql/` | Schema and query files |
-| `powerbi/` | The .pbix report and screenshots |
-| `docs/` | ER diagram and notes |
+- SQL queries that answer the same four questions from the SQLite database
+- A backtest over several periods, not just one
+- Pages for single stores in the Power BI report
 
 ## Run it yourself
 
-1. Install Python 3.11 or later, then `pip install -r requirements.txt`.
+1. Install Python 3.11 or later, then run `pip install -r requirements.txt`.
 2. Sign in to Kaggle, join the [Store Sales: Time Series Forecasting](https://www.kaggle.com/competitions/store-sales-time-series-forecasting) competition and download the data.
 3. Unzip the CSVs into `data/raw/`.
-4. Open `notebooks/01_explore.ipynb` and run all cells.
+4. Run the two scripts from the main folder:
 
-## Data credit
+```bash
+python src/etl.py
+python src/analysis.py
+```
 
-Data: Corporación Favorita, via the Kaggle competition [Store Sales: Time Series Forecasting](https://www.kaggle.com/competitions/store-sales-time-series-forecasting). The raw files are subject to the competition rules, so this repository does not redistribute them.
+The analysis takes a minute or two. Forecasts for a few single stores can shift slightly between statsmodels versions, but the family results hold to within rounding.
 
 ## Tools
 
-Python (pandas, statsmodels), SQLite, SQL, Power BI, GitHub.
+Python (pandas, statsmodels, matplotlib), SQLite, Power BI, draw.io
 
-Built by **Shahriar Kabir Adib**, Master of Business Informatics (Business Analytics), Yoobee Colleges, Auckland.
+## Data source
+
+Corporación Favorita, through the Kaggle competition [Store Sales: Time Series Forecasting](https://www.kaggle.com/competitions/store-sales-time-series-forecasting). The competition rules cover the raw files, so I have not included them here. The Power BI file holds a copy of the data, so I show its pages as pictures instead.
