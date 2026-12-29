@@ -1,12 +1,14 @@
 -- Question 3: do promotions lift sales?
 -- Raw lift compares every promotion day with every other day.
 -- Matched lift only compares days within the same store, month and weekday,
--- so big stores and busy seasons can't inflate it.
+-- so big stores and busy seasons can't inflate it. It also leaves out the week after the
+-- April 2016 earthquake, as the Python analysis does. That week alone pushed Personal Care
+-- from 2.3% to 5.2%.
 -- The matched lift asks "any promotion or none". The Python analysis goes further
 -- and measures what happens when the number of items on promotion doubles.
 
 WITH open_days AS (
-    SELECT store_nbr, family_id, sales, on_promotion,
+    SELECT date, store_nbr, family_id, sales, on_promotion,
            strftime('%Y-%m', date) AS month,
            strftime('%w', date) AS weekday
     FROM fact_daily_sales
@@ -27,6 +29,7 @@ matched_groups AS (
            AVG(CASE WHEN on_promotion = 1 THEN sales END) AS promo,
            AVG(CASE WHEN on_promotion = 0 THEN sales END) AS no_promo
     FROM open_days
+    WHERE date(date) NOT BETWEEN '2016-04-16' AND '2016-04-24'
     GROUP BY family_id, store_nbr, month, weekday
     HAVING SUM(on_promotion) > 0 AND SUM(on_promotion) < COUNT(*)
 ),

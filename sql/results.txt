@@ -30,16 +30,16 @@ PERSONAL CARE             15263.0       21138.0        57366.0         1.38     
 03_promotion_lift.sql
 
        family  raw_lift_pct  matched_lift_pct  days_on_promo_pct
-        MEATS          54.1               3.3               35.1
-    BEVERAGES          48.3               4.3               96.2
-        DAIRY          45.7               1.5               85.3
-    GROCERY I          44.1               2.7               98.1
-      POULTRY          38.3               1.8               31.0
-     CLEANING          24.4               1.4               92.1
-PERSONAL CARE          19.9               5.2               83.4
- BREAD/BAKERY          17.5               1.7               76.6
-      PRODUCE          14.5               2.0               68.0
-         DELI          12.0              -1.1               75.7
+        MEATS          54.1               4.0               35.1
+    BEVERAGES          48.3               3.5               96.2
+        DAIRY          45.7               1.8               85.3
+    GROCERY I          44.1               1.8               98.1
+      POULTRY          38.3               1.9               31.0
+     CLEANING          24.4               0.7               92.1
+PERSONAL CARE          19.9               2.3               83.4
+ BREAD/BAKERY          17.5               1.4               76.6
+      PRODUCE          14.5               2.3               68.0
+         DELI          12.0              -0.8               75.7
 
 04_demand_calendar.sql
 

@@ -10,9 +10,11 @@ Built by **Shahriar Kabir Adib**, Master of Business Informatics at Yoobee, Auck
 
 ## Headline numbers
 
-| Raw sales rows | Stores | Rows in the model | Forecast error, simple baseline | Forecast error, my model |
+| Raw sales rows | Stores | Rows after cleaning | Forecast error, simple baseline | Forecast error, my model |
 |---|---|---|---|---|
 | 3,000,888 | 54 | 394,740 | 15.7% | 14.3% |
+
+I cleaned 3 million raw rows down to 394,740: two years of daily sales for the 10 biggest product families. The forecast is built from those, using the 51 stores with enough history.
 
 Forecast error is WAPE: total units missed as a share of total units sold, over a 28 day backtest.
 
@@ -22,7 +24,7 @@ Forecast error is WAPE: total units missed as a share of total units sold, over 
 |---|---|---|---|
 | 1 | How much will each family sell over the next 4 weeks? | The model beat the baseline in all 10 families. Produce is the easiest to forecast (9.9% error) and Cleaning the hardest (23.4%) | Use the model for weekly ordering, and order Cleaning and Personal Care towards the top of the forecast range |
 | 2 | When should each store reorder, and how much buffer does it need? | Cleaning needs about 2 days of average sales as safety stock, Produce only 0.6 | Check the 13 stores with very uneven Cleaning demand twice a week before raising stock everywhere |
-| 3 | Do promotions lift sales? | Raw numbers show lifts of 12% to 54%. Compared like for like, doubling the items on promotion adds 4.1% at best | Put promotions behind Personal Care first, and scale back Dairy and Deli, which show no gain on the day |
+| 3 | Do promotions lift sales? | Promotion days sell 12% to 54% more than other days. Compared within the same store, month and weekday, the lift is 4.0% at best | Don't count on a promotion for a big jump in sales. Add items to Personal Care promotions first, and scale back Dairy and Deli, where more items brought no gain on the day |
 | 4 | Which days drive the biggest swings? | Sunday sells 38.7% above a typical day and Thursday 16.5% below. The day after payday adds 15.5% | Time deliveries for Fridays and paydays, and put holidays in the ordering calendar a week ahead |
 
 ## Dashboard pages
@@ -41,9 +43,11 @@ The model averages two forecasts: Holt-Winters, and a weekday median adjusted fo
 
 ### Promotions
 
-Promotions look huge in the raw data because they land on busy days and in busy stores. I compared each store with itself, in the same month and on the same weekday, and most of the lift went away.
+Promotions look huge in the raw data because they land on busy days and in busy stores. I compared each store with itself, in the same month and on the same weekday, and most of the lift went away. The best family was Meats at 4.0%, and Deli came out slightly negative.
 
-![Promotions page: raw lift against like for like lift by family](docs/dashboard/04_promotions.png)
+I also asked a second question: what happens when a store doubles the number of items on promotion? Personal Care gains the most at 4.1%, and Dairy and Deli gain nothing. The dark bars below show this second measure, so don't read them as the light bars shrinking.
+
+![Promotions page: raw lift by family, beside the effect of doubling the items on promotion](docs/dashboard/04_promotions.png)
 
 ### Demand calendar
 
@@ -75,7 +79,7 @@ I answered the same questions again in SQL, to check the Python results a second
 |---|---|---|
 | [`01_forecast_baseline.sql`](sql/01_forecast_baseline.sql) | Builds the simple baseline and compares its error with my model | Matches: 15.7% and 14.3% |
 | [`02_reorder_points.sql`](sql/02_reorder_points.sql) | Safety stock and reorder points by family | Matches |
-| [`03_promotion_lift.sql`](sql/03_promotion_lift.sql) | Raw lift, then lift within the same store, month and weekday | Raw lift matches. The matched version is a simpler test and tops out at 5.2%, so the story is the same |
+| [`03_promotion_lift.sql`](sql/03_promotion_lift.sql) | Raw lift, then lift within the same store, month and weekday | Raw lift matches. The matched lift is a different measure from the Python one: any promotion against none, not double the items. It tops out at 4.0% |
 | [`04_demand_calendar.sql`](sql/04_demand_calendar.sql) | Weekday, payday and holiday effects | Matches |
 | [`05_spike_days.sql`](sql/05_spike_days.sql) | The 10 biggest spike days | Matches |
 
