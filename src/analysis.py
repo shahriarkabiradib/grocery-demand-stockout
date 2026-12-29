@@ -2,8 +2,10 @@
 
 Reads data/processed/*.csv (built by etl.py) and writes one CSV per answer to
 data/processed/ for Power BI, plus charts to docs/img/ for the README.
+The backtest and forecast also go into grocery.db so the queries in sql/ can use them.
 Run from the repo root:  python src/analysis.py
 """
+import sqlite3
 import warnings
 
 import numpy as np
@@ -13,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
-from config import PROCESSED, ROOT
+from config import DB_PATH, PROCESSED, ROOT
 
 warnings.filterwarnings("ignore")
 IMG = ROOT / "docs" / "img"
@@ -285,6 +287,9 @@ def main():
            "q3_promo_uplift": promo, "q4_calendar_effects": effects, "q4_spike_days": spikes}
     for name, df in out.items():
         df.to_csv(PROCESSED / f"{name}.csv", index=False)
+    with sqlite3.connect(DB_PATH) as con:
+        for name in ("q1_backtest", "q1_forecast_next_4_weeks"):
+            out[name].to_sql(name, con, if_exists="replace", index=False)
     print(acc.to_string(index=False)); print()
     print(reorder_family.to_string(index=False)); print()
     print(promo.to_string(index=False)); print()

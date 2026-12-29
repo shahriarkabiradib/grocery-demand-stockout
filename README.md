@@ -58,6 +58,7 @@ The biggest single day spikes came after the April 2016 earthquake (up to 77% ab
 | Explore | Checked 3 million rows for gaps, closed stores, late openings and one off shocks | [`notebooks/01_explore.ipynb`](notebooks/01_explore.ipynb) |
 | ETL | Kept the last two years and the top 10 families (93% of sales), added back missing days, flagged closed days, holidays and paydays, then ran 8 data quality checks | [`src/etl.py`](src/etl.py) |
 | Analysis | Forecast, reorder points, promotion effect and demand calendar | [`src/analysis.py`](src/analysis.py) |
+| SQL | Five queries that answer the same questions from the SQLite database | [`sql/`](sql) |
 | Report | Five page Power BI report | [`docs/dashboard/`](docs/dashboard) |
 
 ## Data model
@@ -65,6 +66,20 @@ The biggest single day spikes came after the April 2016 earthquake (up to 77% ab
 ![Star schema: daily sales fact table with store, family and date dimensions](docs/star_schema.png)
 
 Table sizes and notes are in [docs/data_model.md](docs/data_model.md).
+
+## Checking the answers in SQL
+
+I answered the same questions again in SQL, to check the Python results a second way. The results are in [`sql/results.txt`](sql/results.txt).
+
+| Query | What it shows | Against the Python analysis |
+|---|---|---|
+| [`01_forecast_baseline.sql`](sql/01_forecast_baseline.sql) | Builds the simple baseline and compares its error with my model | Matches: 15.7% and 14.3% |
+| [`02_reorder_points.sql`](sql/02_reorder_points.sql) | Safety stock and reorder points by family | Matches |
+| [`03_promotion_lift.sql`](sql/03_promotion_lift.sql) | Raw lift, then lift within the same store, month and weekday | Raw lift matches. The matched version is a simpler test and tops out at 5.2%, so the story is the same |
+| [`04_demand_calendar.sql`](sql/04_demand_calendar.sql) | Weekday, payday and holiday effects | Matches |
+| [`05_spike_days.sql`](sql/05_spike_days.sql) | The 10 biggest spike days | Matches |
+
+The model's own forecasts still come from Python. The queries read them from the database.
 
 ## Cleaning decisions that mattered
 
@@ -82,7 +97,6 @@ Table sizes and notes are in [docs/data_model.md](docs/data_model.md).
 
 ## Still planned
 
-- SQL queries that answer the same four questions from the SQLite database
 - A backtest over several periods, not just one
 - Pages for single stores in the Power BI report
 
@@ -91,18 +105,19 @@ Table sizes and notes are in [docs/data_model.md](docs/data_model.md).
 1. Install Python 3.11 or later, then run `pip install -r requirements.txt`.
 2. Sign in to Kaggle, join the [Store Sales: Time Series Forecasting](https://www.kaggle.com/competitions/store-sales-time-series-forecasting) competition and download the data.
 3. Unzip the CSVs into `data/raw/`.
-4. Run the two scripts from the main folder:
+4. Run the three scripts from the main folder:
 
 ```bash
 python src/etl.py
 python src/analysis.py
+python src/run_queries.py
 ```
 
 The analysis takes a minute or two. Forecasts for a few single stores can shift slightly between statsmodels versions, but the family results hold to within rounding.
 
 ## Tools
 
-Python (pandas, statsmodels, matplotlib), SQLite, Power BI, draw.io
+Python (pandas, statsmodels, matplotlib), SQL, SQLite, Power BI, draw.io
 
 ## Data source
 

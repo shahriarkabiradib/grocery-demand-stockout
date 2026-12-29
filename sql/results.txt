@@ -1,0 +1,70 @@
+01_forecast_baseline.sql
+
+       family  baseline_wape_pct  model_wape_pct
+      PRODUCE               11.0             9.9
+ BREAD/BAKERY               13.8            12.8
+    GROCERY I               14.0            12.9
+        DAIRY               14.2            13.0
+        MEATS               14.3            13.4
+      POULTRY               14.1            13.6
+         DELI               15.6            14.5
+    BEVERAGES               17.1            16.2
+PERSONAL CARE               20.0            17.7
+     CLEANING               27.5            23.4
+   ALL TOP 10               15.7            14.3
+
+02_reorder_points.sql
+
+       family  avg_daily_forecast  safety_stock  reorder_point  safety_days  high_risk_stores
+     CLEANING             58824.0      117262.0       240700.0         1.99                13
+PERSONAL CARE             15263.0       21138.0        57366.0         1.38                 3
+    BEVERAGES            175869.0      191862.0       632695.0         1.09                 1
+      POULTRY             19739.0       18752.0        69487.0         0.95                 1
+        MEATS             19376.0       17994.0        67984.0         0.93                 0
+         DELI             15577.0       14181.0        54497.0         0.91                 0
+    GROCERY I            226833.0      202193.0       791246.0         0.89                 0
+ BREAD/BAKERY             27543.0       22333.0        94860.0         0.81                 0
+        DAIRY             43245.0       33824.0       148262.0         0.78                 0
+      PRODUCE            116706.0       69582.0       388231.0         0.60                 0
+
+03_promotion_lift.sql
+
+       family  raw_lift_pct  matched_lift_pct  days_on_promo_pct
+        MEATS          54.1               3.3               35.1
+    BEVERAGES          48.3               4.3               96.2
+        DAIRY          45.7               1.5               85.3
+    GROCERY I          44.1               2.7               98.1
+      POULTRY          38.3               1.8               31.0
+     CLEANING          24.4               1.4               92.1
+PERSONAL CARE          19.9               5.2               83.4
+ BREAD/BAKERY          17.5               1.7               76.6
+      PRODUCE          14.5               2.0               68.0
+         DELI          12.0              -1.1               75.7
+
+04_demand_calendar.sql
+
+                         effect  days  vs_typical_day_pct
+                         Sunday   101                38.7
+                       Saturday   102                26.0
+Day after payday (1st and 16th)    45                15.5
+      National holiday or event    59                 8.0
+    Payday (15th and month end)    48                 3.2
+                         Monday   104                 1.3
+                      Wednesday   103                 0.3
+                         Friday   101                -2.1
+                        Tuesday   104                -4.4
+                       Thursday   103               -16.5
+
+05_spike_days.sql
+
+       day  weekday     sales  expected  above_expected_pct            holiday_or_event
+2016-04-18   Monday 1272765.0  718499.0                77.1          Terremoto Manabi+2
+2017-05-01   Monday 1219253.0  728184.0                67.4             Dia del Trabajo
+2015-11-03  Tuesday  970847.0  585675.0                65.8     Independencia de Cuenca
+2016-04-19  Tuesday 1090295.0  690808.0                57.8          Terremoto Manabi+3
+2016-04-21 Thursday  950857.0  631054.0                50.7          Terremoto Manabi+5
+2016-05-31  Tuesday  917752.0  617572.0                48.6                            
+2017-04-01 Saturday 1376061.0  947796.0                45.2                            
+2015-12-24 Thursday  955093.0  659128.0                44.9                   Navidad-1
+2017-01-02   Monday 1309664.0  937067.0                39.8 Traslado Primer dia del ano
+2015-09-01  Tuesday  848596.0  609273.0                39.3                            
